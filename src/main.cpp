@@ -1,10 +1,10 @@
 #include <iostream>
-#include <thread>
-
-void hello() { std::cout << "Hello from a thread!\n"; }
+using namespace std;
 
 int main() {
-    std::thread t(hello);
-    t.join();
-    return 0;
+int x =5,y = 6,z= 0;
+cout << "The sum of x and y is: " << x + y << endl;
+z = x + y;
+cout << "The value of z is: " << z << endl;
+return 0;
 }
