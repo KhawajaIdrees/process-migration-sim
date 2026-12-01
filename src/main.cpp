@@ -5,7 +5,7 @@ using namespace std;
 
 int main() {
     MachineManager mm;
-    mm.addMachine("Machine-1", 1024);
+    mm.addMachine("Machinee-1", 1024);
     mm.addMachine("Machine-2", 1024);
     mm.addMachine("Machine-3", 1024);
     ProcessManager pm(mm);
