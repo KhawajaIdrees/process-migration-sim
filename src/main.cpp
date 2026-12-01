@@ -1,10 +1,86 @@
 #include <iostream>
+#include "MachineManager.h"
+#include "ProcessManager.h"
 using namespace std;
 
 int main() {
-int x =5,y = 6,z= 0;
-cout << "The sum of x and y is: " << x + y << endl;
-z = x + y;
-cout << "The value of z is: " << z << endl;
-return 0;
+    MachineManager mm;
+    mm.addMachine("Machine-1", 1024);
+    mm.addMachine("Machine-2", 1024);
+    mm.addMachine("Machine-3", 1024);
+    ProcessManager pm(mm);
+
+    int choice = -1;
+    while (choice != 0) {
+        cout << "\n===== Process Migration System =====\n";
+        cout << "1. Create process\n";
+        cout << "2. View processes of one machine\n";
+        cout << "3. View all processes\n";
+        cout << "4. Delete process\n";
+        cout << "5. Show machine load\n";
+        cout << "0. Exit\n";
+        cout << "Choice: ";
+        cin >> choice;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Please enter a number.\n";
+            choice = -1;
+            continue;
+        }
+
+        if (choice == 1) {
+            int machineId, memMB;
+            double cpu;
+            cout << "Enter: machineID cpu% memoryMB  (example: 1 45 120) -> ";
+            cin >> machineId >> cpu >> memMB;
+            if (cin.fail()) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Invalid input.\n";
+                continue;
+            }
+            int pid = pm.createProcess(machineId, cpu, memMB);
+            if (pid == -1) cout << "Failed: bad machine ID, bad values, machine memory full, or process table full.\n";
+            else cout << "Process created with PID " << pid << "\n";
+        }
+        else if (choice == 2) {
+            int machineId;
+            cout << "Machine ID: ";
+            cin >> machineId;
+            if (cin.fail()) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Invalid input.\n";
+                continue;
+            }
+            pm.viewProcesses(machineId);
+        }
+        else if (choice == 3) {
+            pm.viewAll();
+        }
+        else if (choice == 4) {
+            int pid;
+            cout << "PID to delete: ";
+            cin >> pid;
+            if (cin.fail()) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Invalid input.\n";
+                continue;
+            }
+            int r = pm.deleteProcess(pid);
+            if (r == 1) cout << "Process deleted.\n";
+            else if (r == 0) cout << "PID not found.\n";
+            else cout << "Cannot delete: process is being migrated.\n";
+        }
+        else if (choice == 5) {
+            mm.showLoad();
+        }
+        else if (choice != 0) {
+            cout << "Invalid choice.\n";
+        }
+    }
+    cout << "Goodbye.\n";
+    return 0;
 }
