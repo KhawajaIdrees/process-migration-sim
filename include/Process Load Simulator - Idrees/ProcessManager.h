@@ -1,7 +1,7 @@
 #pragma once
 #include <mutex>
 #include <string>
-#include "MachineManager.h"
+#include "Process Load Simulator - Idrees/MachineManager.h"
 using namespace std;
 
 // A safe copy of a process's fields. Never hands out a live pointer.
@@ -14,6 +14,19 @@ struct ProcSnapshot {
     int machineId;
     int slot;
     bool found;
+};
+
+enum class ProcessCreationStatus {
+    Created,
+    InvalidInput,
+    CpuLimitExceeded,
+    CapacityExceeded
+};
+
+struct ProcessCreationResult {
+    ProcessCreationStatus status;
+    int pid;
+    double existingCpuLoad;
 };
 
 // Locks all machines in ID order and releases them automatically (RAII).
@@ -40,7 +53,7 @@ class ProcessManager {
 public:
     ProcessManager(MachineManager &mm) : machines(mm) { nextPid = 100; }
 
-    int createProcess(int machineId, double cpu, int memMB);   // PID or -1
+    ProcessCreationResult createProcess(int machineId, double cpu, int memMB);
     int deleteProcess(int pid);                                // 1 deleted, 0 not found, -1 migrating
     void viewProcesses(int machineId);
     void viewAll();

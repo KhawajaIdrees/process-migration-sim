@@ -6,10 +6,10 @@ find_package(Threads REQUIRED)
 
 add_executable(migration_sim
     src/main.cpp
-    src/Machine.cpp
-    src/MachineManager.cpp
-    src/Process.cpp
-    src/ProcessManager.cpp
+    "src/Process Load Simulator - Idrees/Machine.cpp"
+    "src/Process Load Simulator - Idrees/MachineManager.cpp"
+    "src/Process Load Simulator - Idrees/Process.cpp"
+    "src/Process Load Simulator - Idrees/ProcessManager.cpp"
 )
 
 target_include_directories(migration_sim PRIVATE include)

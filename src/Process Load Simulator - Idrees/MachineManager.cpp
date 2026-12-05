@@ -1,4 +1,4 @@
-#include "MachineManager.h"
+#include "Process Load Simulator - Idrees/MachineManager.h"
 #include <iostream>
 #include <iomanip>
 using namespace std;
@@ -31,13 +31,16 @@ int MachineManager::count() {
 void MachineManager::showLoad() {
     cout << "\n--- Machine Load ---\n";
     cout << left << setw(5) << "ID" << setw(14) << "Name"
-         << setw(10) << "CPU %" << setw(16) << "Memory (MB)" << "Processes\n";
+         << setw(14) << "CPU Load (%)" << setw(18) << "Memory (MB)"
+         << setw(16) << "Memory Load (%)" << setw(16) << "Total Load (%)"
+         << setw(10) << "Processes\n";
     for (int i = 0; i < machineCount; i++) {
         Machine *m = machines[i];
         lock_guard<mutex> lock(m->mtx);
         string mem = to_string(m->memUsedNoLock()) + "/" + to_string(m->memCapacityMB);
         cout << left << setw(5) << m->id << setw(14) << m->name
-             << setw(10) << fixed << setprecision(1) << m->cpuLoadNoLock()
-             << setw(16) << mem << m->countNoLock() << "\n";
+             << setw(14) << fixed << setprecision(1) << m->cpuLoadNoLock()
+             << setw(18) << mem << setw(16) << m->memoryLoadNoLock()
+             << setw(16) << m->totalLoadNoLock() << setw(10) << m->countNoLock() << "\n";
     }
 }

@@ -1,8 +1,9 @@
-#include "ProcessManager.h"
+#include "Process Load Simulator - Idrees/ProcessManager.h"
 #include <iostream>
 #include <iomanip>
 #include <mutex>
 #include <string>
+#include <cmath>
 using namespace std;
 
 void ProcessManager::lockAll() {
@@ -15,15 +16,20 @@ void ProcessManager::unlockAll() {
         machines.getMachine(i)->mtx.unlock();
 }
 
-int ProcessManager::createProcess(int machineId, double cpu, int memMB) {
+ProcessCreationResult ProcessManager::createProcess(int machineId, double cpu, int memMB) {
     Machine *m = machines.getMachine(machineId);
-    if (m == NULL) return -1;
-    if (cpu < 0 || cpu > 100 || memMB <= 0) return -1;
+    if (m == NULL || !std::isfinite(cpu) || cpu < 0 || cpu > 100 || memMB <= 0)
+        return {ProcessCreationStatus::InvalidInput, -1, 0.0};
 
     lock_guard<mutex> lock(m->mtx);
-    if (m->memUsedNoLock() + memMB > m->memCapacityMB) return -1;
+    const double existingCpuLoad = m->cpuLoadNoLock();
+    if (existingCpuLoad + cpu > 100.0)
+        return {ProcessCreationStatus::CpuLimitExceeded, -1, existingCpuLoad};
+    if (m->memUsedNoLock() + memMB > m->memCapacityMB)
+        return {ProcessCreationStatus::CapacityExceeded, -1, existingCpuLoad};
     int slot = m->freeSlot();
-    if (slot == -1) return -1;
+    if (slot == -1)
+        return {ProcessCreationStatus::CapacityExceeded, -1, existingCpuLoad};
 
     int pid;
     {
@@ -32,7 +38,7 @@ int ProcessManager::createProcess(int machineId, double cpu, int memMB) {
     }
     m->procs[slot].init(pid, cpu, memMB);
     m->used[slot] = true;
-    return pid;
+    return {ProcessCreationStatus::Created, pid, existingCpuLoad};
 }
 
 // RAII lock: no way to leak a lock on an early return.
@@ -87,6 +93,10 @@ void ProcessManager::viewProcesses(int machineId) {
 
     lock_guard<mutex> lock(m->mtx);
     cout << "\n--- " << m->name << " ---\n";
+    cout << fixed << setprecision(1)
+         << "CPU load: " << m->cpuLoadNoLock() << "%, "
+         << "Memory load: " << m->memoryLoadNoLock() << "%, "
+         << "Total load: " << m->totalLoadNoLock() << "%\n";
     if (m->countNoLock() == 0) { cout << "(no processes)\n"; return; }
     cout << left << setw(8) << "PID" << setw(8) << "CPU %"
          << setw(10) << "Mem MB" << "Status\n";

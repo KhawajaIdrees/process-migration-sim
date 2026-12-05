@@ -1,7 +1,7 @@
 #pragma once
 #include <mutex>
 #include <string>
-#include "Process.h"
+#include "Process Load Simulator - Idrees/Process.h"
 using namespace std;
 
 const int MAX_PROCS = 30;     // process slots per machine
@@ -23,6 +23,8 @@ public:
     int countNoLock();
     double cpuLoadNoLock();
     int memUsedNoLock();
+    double memoryLoadNoLock();
+    double totalLoadNoLock();
 
     // These lock the mutex themselves
     double getCpuLoad();
