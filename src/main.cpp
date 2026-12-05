@@ -1,11 +1,12 @@
 #include <iostream>
-#include "MachineManager.h"
-#include "ProcessManager.h"
+#include <iomanip>
+#include "Process Load Simulator - Idrees/MachineManager.h"
+#include "Process Load Simulator - Idrees/ProcessManager.h"
 using namespace std;
 
 int main() {
     MachineManager mm;
-    mm.addMachine("Machinee-1", 1024);
+    mm.addMachine("Machine-1", 1024);
     mm.addMachine("Machine-2", 1024);
     mm.addMachine("Machine-3", 1024);
     ProcessManager pm(mm);
@@ -40,9 +41,26 @@ int main() {
                 cout << "Invalid input.\n";
                 continue;
             }
-            int pid = pm.createProcess(machineId, cpu, memMB);
-            if (pid == -1) cout << "Failed: bad machine ID, bad values, machine memory full, or process table full.\n";
-            else cout << "Process created with PID " << pid << "\n";
+            ProcessCreationResult result = pm.createProcess(machineId, cpu, memMB);
+            if (result.status == ProcessCreationStatus::Created) {
+                cout << "Process created with PID " << result.pid << "\n";
+                if (result.existingCpuLoad + cpu >= 100.0) {
+                    Machine *machine = mm.getMachine(machineId);
+                    cout << fixed << setprecision(1)
+                         << machine->name << " CPU load is now 100%. "
+                         << "Add the next process to another machine.\n";
+                }
+            }
+            else if (result.status == ProcessCreationStatus::CpuLimitExceeded) {
+                Machine *machine = mm.getMachine(machineId);
+                cout << fixed << setprecision(1)
+                     << "Cannot add process to " << machine->name << ": it already uses "
+                     << result.existingCpuLoad << "% CPU. Adding " << cpu
+                     << "% would exceed the 100% limit. Add the process to another machine or lower the CPU request.\n";
+            }
+            else {
+                cout << "Failed: invalid machine or values, insufficient memory, or process table full.\n";
+            }
         }
         else if (choice == 2) {
             int machineId;
