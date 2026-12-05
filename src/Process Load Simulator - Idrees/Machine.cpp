@@ -1,4 +1,5 @@
-#include "Machine.h"
+#include "Process Load Simulator - Idrees/Machine.h"
+#include <algorithm>
 
 Machine::Machine(int i, string n, int cap) {
     id = i;
@@ -26,7 +27,7 @@ int Machine::countNoLock() {
     return n;
 }
 
-// Real CPU load, NOT capped. The scheduler uses this to decide overload.
+// CPU load is the sum of process CPU percentages and is not capped.
 double Machine::cpuLoadNoLock() {
     double sum = 0;
     for (int i = 0; i < MAX_PROCS; i++)
@@ -39,6 +40,15 @@ int Machine::memUsedNoLock() {
     for (int i = 0; i < MAX_PROCS; i++)
         if (used[i]) sum += procs[i].memMB;
     return sum;
+}
+
+double Machine::memoryLoadNoLock() {
+    if (memCapacityMB <= 0) return 0;
+    return 100.0 * memUsedNoLock() / memCapacityMB;
+}
+
+double Machine::totalLoadNoLock() {
+    return min(100.0, cpuLoadNoLock() + memoryLoadNoLock());
 }
 
 double Machine::getCpuLoad() {
