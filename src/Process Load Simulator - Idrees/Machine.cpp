@@ -48,7 +48,10 @@ double Machine::memoryLoadNoLock() {
 }
 
 double Machine::totalLoadNoLock() {
-    return min(100.0, cpuLoadNoLock() + memoryLoadNoLock());
+    double cpu = cpuLoadNoLock();
+    double memory = memoryLoadNoLock();
+    double total = (0.5 * cpu) + (0.5 * memory);
+    return min(100.0, total);
 }
 
 double Machine::getCpuLoad() {
