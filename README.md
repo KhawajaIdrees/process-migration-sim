@@ -3,9 +3,10 @@
 A C++17 console program for managing simulated processes on a fixed three-machine
 cluster. It supports creating, viewing, and deleting processes, and reports each
 machine's summed process CPU load, memory utilization, and combined total-load score.
-Total load is CPU load plus memory utilization, capped at 100%. CPU load itself is
-the sum of process CPU percentages and is limited to 100% per machine. When a process
-brings a machine to 100% CPU, the program recommends adding the next process to another machine.
+Total load is the average of CPU load and memory utilization, capped at 100%. CPU
+load itself is the sum of process CPU percentages and is limited to 100% per machine.
+When a process brings a machine to 100% CPU, the program recommends adding the next
+process to another machine.
 
 ## Team
 | Name | Roll No | Module |
