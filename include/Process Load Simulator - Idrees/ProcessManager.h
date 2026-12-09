@@ -20,7 +20,8 @@ enum class ProcessCreationStatus {
     Created,
     InvalidInput,
     CpuLimitExceeded,
-    CapacityExceeded
+    CapacityExceeded,
+    AllocationFailed
 };
 
 struct ProcessCreationResult {

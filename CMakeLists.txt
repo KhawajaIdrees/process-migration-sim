@@ -12,6 +12,8 @@ add_executable(migration_sim
     "src/Process Load Simulator - Idrees/ProcessManager.cpp"
     "src/Process Migration Recommender - Nishaat/Monitor.cpp"
     "src/Process Migration Recommender - Nishaat/Scheduler.cpp"
+    "src/Process Migration Engine - Humza/MigrationManager.cpp"
+    "src/Process Migration Engine - Humza/Synchronization.cpp"
 )
 
 target_include_directories(migration_sim PRIVATE include)

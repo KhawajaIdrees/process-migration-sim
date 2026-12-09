@@ -1,5 +1,7 @@
 #include "Process Load Simulator - Idrees/Process.h"
 
+#include <memory>
+
 string stateToString(ProcState s) {
     switch (s) {
         case RUNNING:    return "Running";
@@ -24,18 +26,32 @@ Process::~Process() {
 }
 
 void Process::init(int p, double c, int m) {
+    if (m <= 0)
+        m = 1;
+
+    int pages = m * 1024 / PAGE_SIZE_KB;
+
+    // Allocate both arrays safely before changing the existing object.
+    std::unique_ptr<int[]> newVersion(new int[pages]);
+    std::unique_ptr<bool[]> newDirty(new bool[pages]);
+
+    for (int i = 0; i < pages; i++) {
+        newVersion[i] = 0;
+        newDirty[i] = false;
+    }
+
+    // Both allocations succeeded. Now replace the old data.
     clear();
-    if (m <= 0) m = 1;                       // safety: never allocate 0 or negative pages
-    pid = p; cpu = c; memMB = m;
+
+    pid = p;
+    cpu = c;
+    memMB = m;
     state = RUNNING;
     migrating = false;
-    numPages = m * 1024 / PAGE_SIZE_KB;      // e.g. 120 MB = 30720 pages
-    version = new int[numPages];
-    dirty = new bool[numPages];
-    for (int i = 0; i < numPages; i++) {
-        version[i] = 0;
-        dirty[i] = false;
-    }
+    numPages = pages;
+
+    version = newVersion.release();
+    dirty = newDirty.release();
 }
 
 void Process::clear() {

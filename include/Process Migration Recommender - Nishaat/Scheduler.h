@@ -7,6 +7,7 @@
 #include <mutex>
 
 #include "Process Load Simulator - Idrees/ProcessManager.h"
+#include "Process Migration Engine - Humza/Synchronization.h"
 
 using namespace std;
 
@@ -15,6 +16,7 @@ class Scheduler {
 private:
 
     MachineManager& machines;
+    Synchronization& synchronization;
     atomic<double> threshold;
     atomic<bool> running;
     mutex waitMutex;
@@ -35,7 +37,7 @@ private:
 
 public:
 
-    Scheduler(MachineManager& mm, double limit = 80.0);
+    Scheduler(MachineManager& mm, Synchronization& sync, double limit = 80.0);
 
     ~Scheduler();
 
