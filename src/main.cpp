@@ -1,12 +1,12 @@
 #include <iostream>
 #include <iomanip>
-#include <thread>
-#include <chrono>
-#include <mutex>
+#include <limits>
 #include "Process Load Simulator - Idrees/MachineManager.h"
 #include "Process Load Simulator - Idrees/ProcessManager.h"
 #include "Process Migration Recommender - Nishaat/Monitor.h"
 #include "Process Migration Recommender - Nishaat/Scheduler.h"
+#include "Process Migration Engine - Humza/MigrationManager.h"
+#include "Process Migration Engine - Humza/Synchronization.h"
 using namespace std;
 
 int main() {
@@ -16,13 +16,41 @@ int main() {
     mm.addMachine("Machine-3", 1024);
     ProcessManager pm(mm);
     Monitor monitor(mm, 80.0);
-    Scheduler scheduler(mm, 80.0);
+
+    MigrationManager migrationManager(mm);
+    Synchronization synchronization(migrationManager);
+
+    Scheduler scheduler(mm, synchronization, 80.0);
+
+    synchronization.start();
     monitor.start();
     scheduler.start();
+
+    auto showMigrationResults = [&]() {
+        MigrationResult result;
+        bool displayed = false;
+
+        while (synchronization.getResult(result)) {
+            displayed = true;
+
+            cout << "\n===== MIGRATION RESULT =====\n";
+            cout << "PID: " << result.pid << "\n";
+            cout << "Source Machine: " << result.sourceMachineId << "\n";
+            cout << "Destination Machine: " << result.destinationMachineId << "\n";
+            cout << "Status: "
+                 << (result.status == MigrationStatus::Success ? "SUCCESS" : "FAILED")
+                 << "\n";
+            cout << "Message: " << result.message << "\n";
+            cout << "============================\n";
+        }
+
+        return displayed;
+    };
     int choice = -1;
     while (choice != 0) {
         monitor.showIfDue();
         scheduler.showRecommendationIfDue();
+        showMigrationResults();
         cout << "\n===== Process Migration System =====\n";
         cout << "1. Create process\n";
         cout << "2. View processes of one machine\n";
@@ -32,45 +60,15 @@ int main() {
         cout << "6. Manual migration\n";
         cout << "0. Exit\n";
         cout << "Choice: ";
-        int inputChoice = -1;
-        bool inputFinished = false;
-        mutex inputLock;
-        thread inputThread([&]() {
-            cin >> inputChoice;
-            lock_guard<mutex> lock(inputLock);
-            inputFinished = true;
-        });
-        while (true) {
-            {
-                lock_guard<mutex> lock(inputLock);
-                if (inputFinished)
-                    break;
+        if (!(cin >> choice)) {
+            if (cin.eof()) {
+                cout << "\nInput closed. Exiting.\n";
+                break;
             }
-            bool updated = false;
-            if (monitor.showIfDue())
-                updated = true;
-            if (scheduler.showRecommendationIfDue())
-                updated = true;
-            if (updated) {
-                cout << "\n===== Process Migration System =====\n";
-                cout << "1. Create process\n";
-                cout << "2. View processes of one machine\n";
-                cout << "3. View all processes\n";
-                cout << "4. Delete process\n";
-                cout << "5. Show machine load\n";
-                cout << "6. Manual migration\n";
-                cout << "0. Exit\n";
-                cout << "Choice: " << flush;
-            }
-            this_thread::sleep_for(chrono::milliseconds(100));
-        }
-        inputThread.join();
-        choice = inputChoice;
-        if (cin.fail()) {
+
             cin.clear();
-            cin.ignore(10000, '\n');
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cout << "Please enter a number.\n";
-            choice = -1;
             continue;
         }
         if (choice == 1) {
@@ -102,6 +100,9 @@ int main() {
                      << ": it already uses " << result.existingCpuLoad
                      << "% CPU. Adding " << cpu
                      << "% would exceed the 100% limit.\n";
+            }
+            else if (result.status == ProcessCreationStatus::AllocationFailed) {
+                cout << "Failed: insufficient system memory to allocate process pages.\n";
             }
             else {
 
@@ -170,6 +171,11 @@ int main() {
     }
     scheduler.stop();
     monitor.stop();
+
+    // Finish queued migrations and display their results.
+    synchronization.stop();
+    showMigrationResults();
+
     cout << "Goodbye.\n";
     return 0;
 }

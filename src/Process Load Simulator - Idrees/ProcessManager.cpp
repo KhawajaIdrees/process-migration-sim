@@ -1,4 +1,5 @@
 #include "Process Load Simulator - Idrees/ProcessManager.h"
+#include <new>
 #include <iostream>
 #include <iomanip>
 #include <mutex>
@@ -36,7 +37,12 @@ ProcessCreationResult ProcessManager::createProcess(int machineId, double cpu, i
         lock_guard<mutex> pl(pidMtx);
         pid = nextPid++;
     }
-    m->procs[slot].init(pid, cpu, memMB);
+    try {
+        m->procs[slot].init(pid, cpu, memMB);
+    } catch (const std::bad_alloc&) {
+        return {ProcessCreationStatus::AllocationFailed, -1, existingCpuLoad};
+    }
+
     m->used[slot] = true;
     return {ProcessCreationStatus::Created, pid, existingCpuLoad};
 }

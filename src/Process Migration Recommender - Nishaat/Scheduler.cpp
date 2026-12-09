@@ -7,17 +7,18 @@
 
 using namespace std;
 
-Scheduler::Scheduler(MachineManager& mm, double limit)
+Scheduler::Scheduler(MachineManager& mm, Synchronization& sync, double limit)
     : machines(mm),
+      synchronization(sync),
       threshold(limit),
       running(false),
-      lastPID(-1),
-      lastDestination(-1),
       recommendationPending(false),
       recommendedPID(-1),
       recommendedSource(-1),
       recommendedDestination(-1),
-      recommendedLoad(0.0) {
+      recommendedLoad(0.0),
+      lastPID(-1),
+      lastDestination(-1) {
 }
 
 Scheduler::~Scheduler() {
@@ -212,6 +213,12 @@ void Scheduler::scheduleOnce() {
         destinationID == lastDestination)
         return;
 
+    // Send the automatic migration request to the worker queue.
+    MigrationRequest request{selectedPID, sourceID, destinationID};
+
+    if (!synchronization.submitRequest(request))
+        return;
+
     lastPID = selectedPID;
 
     lastDestination = destinationID;
@@ -276,7 +283,7 @@ bool Scheduler::showRecommendationIfDue() {
 
     cout << "Destination Total Load: " << load << "%\n";
 
-    cout << "Waiting for MigrationManager integration.\n";
+    cout << "Automatic migration request queued.\n";
 
     cout << "====================================\n\n";
 
@@ -379,15 +386,17 @@ bool Scheduler::manualMigration(int pid, int destinationId) {
         sourceId = source->id;
     }
 
-    cout << "\nManual migration request validated.\n";
+    MigrationRequest request{pid, sourceId, destinationId};
 
+    if (!synchronization.submitRequest(request)) {
+        cout << "Request was not queued. This PID may already have a pending migration.\n";
+        return false;
+    }
+
+    cout << "\nManual migration request queued.\n";
     cout << "PID: " << pid << "\n";
-
     cout << "Source Machine: " << sourceId << "\n";
-
     cout << "Destination Machine: " << destinationId << "\n";
-
-    cout << "Waiting for MigrationManager integration.\n";
 
     return true;
 }
