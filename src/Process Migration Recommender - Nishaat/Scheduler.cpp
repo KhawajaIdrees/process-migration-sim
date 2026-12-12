@@ -78,7 +78,7 @@ void Scheduler::scheduleOnce() {
 
     int destinationID = -1;
 
-    double highestCPU = threshold.load();
+    double highestLoad = threshold.load();
 
     double lowestLoad = 101.0;
 
@@ -96,12 +96,12 @@ void Scheduler::scheduleOnce() {
             if (source == NULL)
                 continue;
 
-            double cpuLoad = source->cpuLoadNoLock();
+            double totalLoad = source->totalLoadNoLock();
 
-            if (cpuLoad <= threshold.load())
+            if (totalLoad <= threshold.load())
                 continue;
 
-            if (cpuLoad < highestCPU)
+            if (totalLoad < highestLoad)
                 continue;
 
             // STEP 2: Find heaviest process.
@@ -181,9 +181,9 @@ void Scheduler::scheduleOnce() {
                 }
             }
 
-            if (bestMachine != -1 && cpuLoad >= highestCPU) {
+            if (bestMachine != -1 && totalLoad >= highestLoad) {
 
-                highestCPU = cpuLoad;
+                highestLoad = totalLoad;
 
                 lowestLoad = bestLoad;
 

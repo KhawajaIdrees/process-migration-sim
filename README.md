@@ -22,8 +22,10 @@ process to another machine.
 - View per-machine CPU load, memory utilization, and total-load score
 - Simulated process memory pages and machine-table mutex protection
 
-Process scheduling, migration, checkpointing, and rollback are not currently
-implemented.
+Automatic migration, checkpointing, and rollback are implemented. Automatic
+migration is triggered only when a machine's combined total load (the average of
+CPU load and memory utilization) exceeds the configured threshold, which defaults
+to 80%.
 
 ## Requirements
 - C++17 compiler (g++ 9+ or MSVC 2019+)

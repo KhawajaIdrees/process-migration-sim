@@ -32,4 +32,19 @@ if(BUILD_TESTING)
     )
     target_include_directories(aryan_reporting_tests PRIVATE include)
     add_test(NAME aryan_reporting_tests COMMAND aryan_reporting_tests)
+
+    add_executable(load_threshold_tests
+        tests/load_threshold_test.cpp
+        "src/Process Load Simulator - Idrees/Machine.cpp"
+        "src/Process Load Simulator - Idrees/MachineManager.cpp"
+        "src/Process Load Simulator - Idrees/Process.cpp"
+        "src/Process Load Simulator - Idrees/ProcessManager.cpp"
+        "src/Process Migration Recommender - Nishaat/Monitor.cpp"
+        "src/Process Migration Recommender - Nishaat/Scheduler.cpp"
+        "src/Process Migration Engine - Humza/MigrationManager.cpp"
+        "src/Process Migration Engine - Humza/Synchronization.cpp"
+    )
+    target_include_directories(load_threshold_tests PRIVATE include)
+    target_link_libraries(load_threshold_tests Threads::Threads)
+    add_test(NAME load_threshold_tests COMMAND load_threshold_tests)
 endif()
