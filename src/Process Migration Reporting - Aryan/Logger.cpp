@@ -8,36 +8,38 @@
 #include <sstream>
 #include <system_error>
 
+using namespace std;
+
 namespace {
-std::string formatTimestamp(const std::chrono::system_clock::time_point& timestamp) {
-    const auto time = std::chrono::system_clock::to_time_t(timestamp);
-    const auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(
+string formatTimestamp(const chrono::system_clock::time_point& timestamp) {
+    const auto time = chrono::system_clock::to_time_t(timestamp);
+    const auto milliseconds = chrono::duration_cast<chrono::milliseconds>(
         timestamp.time_since_epoch()) % 1000;
-    std::tm localTime{};
+    tm localTime{};
 #if defined(_WIN32)
     localtime_s(&localTime, &time);
 #else
     localtime_r(&time, &localTime);
 #endif
-    std::ostringstream formatted;
-    formatted << std::put_time(&localTime, "%Y-%m-%d %H:%M:%S")
-              << '.' << std::setfill('0') << std::setw(3) << milliseconds.count();
+    ostringstream formatted;
+    formatted << put_time(&localTime, "%Y-%m-%d %H:%M:%S")
+              << '.' << setfill('0') << setw(3) << milliseconds.count();
     return formatted.str();
 }
 } // namespace
 
-Logger::Logger(const std::string& filePath) : logFilePath(filePath) {
-    const std::filesystem::path parent = std::filesystem::path(logFilePath).parent_path();
+Logger::Logger(const string& filePath) : logFilePath(filePath) {
+    const filesystem::path parent = filesystem::path(logFilePath).parent_path();
     if (!parent.empty()) {
-        std::error_code error;
-        std::filesystem::create_directories(parent, error);
+        error_code error;
+        filesystem::create_directories(parent, error);
     }
 }
 
 bool Logger::log(const MigrationEvent& event) noexcept {
     try {
-        std::lock_guard<std::mutex> lock(loggerMutex);
-        std::ofstream output(logFilePath, std::ios::app);
+        lock_guard<mutex> lock(loggerMutex);
+        ofstream output(logFilePath, ios::app);
         if (!output.is_open())
             return false;
 
@@ -55,6 +57,6 @@ bool Logger::log(const MigrationEvent& event) noexcept {
     }
 }
 
-const std::string& Logger::getLogFilePath() const noexcept {
+const string& Logger::getLogFilePath() const noexcept {
     return logFilePath;
 }

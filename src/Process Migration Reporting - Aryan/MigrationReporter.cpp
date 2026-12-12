@@ -3,10 +3,12 @@
 #include <cstddef>
 #include <vector>
 
+using namespace std;
+
 MigrationReporter::MigrationReporter(Logger& migrationLogger, MigrationHistory& migrationHistory)
     : logger(migrationLogger), history(migrationHistory) {}
 
-void MigrationReporter::report(const MigrationResult& result, std::ostream& output) {
+void MigrationReporter::report(const MigrationResult& result, ostream& output) {
     const MigrationEvent event(result);
     history.addEvent(event);
     const bool logged = logger.log(event);
@@ -22,15 +24,15 @@ void MigrationReporter::report(const MigrationResult& result, std::ostream& outp
     output << "============================\n";
 }
 
-void MigrationReporter::printHistory(std::ostream& output) const {
-    const std::vector<MigrationEvent> events = history.getEvents();
+void MigrationReporter::printHistory(ostream& output) const {
+    const vector<MigrationEvent> events = history.getEvents();
 
     output << "\n===== MIGRATION HISTORY =====\n";
     if (events.empty()) {
         output << "No migration results recorded yet.\n";
     }
     else {
-        for (std::size_t index = 0; index < events.size(); ++index) {
+        for (size_t index = 0; index < events.size(); ++index) {
             const MigrationResult& result = events[index].result;
             output << (index + 1) << ". PID=" << result.pid
                    << " | SOURCE=" << result.sourceMachineId
@@ -42,7 +44,7 @@ void MigrationReporter::printHistory(std::ostream& output) const {
     output << "==============================\n";
 }
 
-void MigrationReporter::printSummary(std::ostream& output) const {
+void MigrationReporter::printSummary(ostream& output) const {
     const MigrationSummary summary = history.getSummary();
     output << "\n===== MIGRATION REPORT SUMMARY =====\n"
            << "Total migrations: " << summary.total << '\n'

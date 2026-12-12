@@ -1,17 +1,19 @@
 #include "Process Migration Reporting - Aryan/MigrationHistory.h"
 
+using namespace std;
+
 void MigrationHistory::addEvent(const MigrationEvent& event) {
-    std::lock_guard<std::mutex> lock(historyMutex);
+    lock_guard<mutex> lock(historyMutex);
     events.push_back(event);
 }
 
-std::vector<MigrationEvent> MigrationHistory::getEvents() const {
-    std::lock_guard<std::mutex> lock(historyMutex);
+vector<MigrationEvent> MigrationHistory::getEvents() const {
+    lock_guard<mutex> lock(historyMutex);
     return events;
 }
 
 MigrationSummary MigrationHistory::getSummary() const {
-    std::lock_guard<std::mutex> lock(historyMutex);
+    lock_guard<mutex> lock(historyMutex);
     MigrationSummary summary;
     summary.total = events.size();
     for (const MigrationEvent& event : events) {
