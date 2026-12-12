@@ -45,7 +45,7 @@ bool Monitor::isOverloaded(int machineId) {
 
     lock_guard<mutex> lock(m->mtx);
 
-    return m->cpuLoadNoLock() > threshold.load();
+    return m->totalLoadNoLock() > threshold.load();
 }
 
 // Background thread: waits 10 seconds and marks monitoring as ready.
@@ -93,7 +93,7 @@ bool Monitor::showIfDue() {
              << " | Memory: " << memory << "%"
              << " | Total: " << total << "%";
 
-        if (cpu > threshold.load())
+        if (total > threshold.load())
             cout << " | OVERLOADED";
         else
             cout << " | NORMAL";
