@@ -7,6 +7,9 @@
 #include "Process Migration Recommender - Nishaat/Scheduler.h"
 #include "Process Migration Engine - Humza/MigrationManager.h"
 #include "Process Migration Engine - Humza/Synchronization.h"
+#include "Process Migration Reporting - Aryan/Logger.h"
+#include "Process Migration Reporting - Aryan/MigrationHistory.h"
+#include "Process Migration Reporting - Aryan/MigrationReporter.h"
 using namespace std;
 
 int main() {
@@ -26,22 +29,17 @@ int main() {
     monitor.start();
     scheduler.start();
 
+    Logger migrationLogger;
+    MigrationHistory migrationHistory;
+    MigrationReporter migrationReporter(migrationLogger, migrationHistory);
+
     auto showMigrationResults = [&]() {
         MigrationResult result;
         bool displayed = false;
 
         while (synchronization.getResult(result)) {
             displayed = true;
-
-            cout << "\n===== MIGRATION RESULT =====\n";
-            cout << "PID: " << result.pid << "\n";
-            cout << "Source Machine: " << result.sourceMachineId << "\n";
-            cout << "Destination Machine: " << result.destinationMachineId << "\n";
-            cout << "Status: "
-                 << (result.status == MigrationStatus::Success ? "SUCCESS" : "FAILED")
-                 << "\n";
-            cout << "Message: " << result.message << "\n";
-            cout << "============================\n";
+            migrationReporter.report(result, cout);
         }
 
         return displayed;
@@ -58,6 +56,7 @@ int main() {
         cout << "4. Delete process\n";
         cout << "5. Show machine load\n";
         cout << "6. Manual migration\n";
+        cout << "7. View migration history\n";
         cout << "0. Exit\n";
         cout << "Choice: ";
         if (!(cin >> choice)) {
@@ -145,6 +144,9 @@ int main() {
         else if (choice == 5) {
             mm.showLoad();
         }
+        else if (choice == 7) {
+            migrationReporter.printHistory(cout);
+        }
         else if (choice == 6) {
             int pid, destination;
             cout << "Enter PID: ";
@@ -175,6 +177,7 @@ int main() {
     // Finish queued migrations and display their results.
     synchronization.stop();
     showMigrationResults();
+    migrationReporter.printSummary(cout);
 
     cout << "Goodbye.\n";
     return 0;

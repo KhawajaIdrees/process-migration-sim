@@ -14,7 +14,22 @@ add_executable(migration_sim
     "src/Process Migration Recommender - Nishaat/Scheduler.cpp"
     "src/Process Migration Engine - Humza/MigrationManager.cpp"
     "src/Process Migration Engine - Humza/Synchronization.cpp"
+    "src/Process Migration Reporting - Aryan/Logger.cpp"
+    "src/Process Migration Reporting - Aryan/MigrationHistory.cpp"
+    "src/Process Migration Reporting - Aryan/MigrationReporter.cpp"
 )
 
 target_include_directories(migration_sim PRIVATE include)
 target_link_libraries(migration_sim Threads::Threads)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(aryan_reporting_tests
+        tests/aryan_reporting_test.cpp
+        "src/Process Migration Reporting - Aryan/Logger.cpp"
+        "src/Process Migration Reporting - Aryan/MigrationHistory.cpp"
+        "src/Process Migration Reporting - Aryan/MigrationReporter.cpp"
+    )
+    target_include_directories(aryan_reporting_tests PRIVATE include)
+    add_test(NAME aryan_reporting_tests COMMAND aryan_reporting_tests)
+endif()

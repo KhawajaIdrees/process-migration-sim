@@ -3,13 +3,15 @@
 #include <chrono>
 #include "Process Migration Engine - Humza/MigrationResult.h"
 
+using namespace std;
+
 // A timestamped copy of a completed migration result.
 struct MigrationEvent {
     MigrationResult result;
-    std::chrono::system_clock::time_point timestamp;
+    chrono::system_clock::time_point timestamp;
 
     explicit MigrationEvent(const MigrationResult& migrationResult)
-        : result(migrationResult), timestamp(std::chrono::system_clock::now()) {}
+        : result(migrationResult), timestamp(chrono::system_clock::now()) {}
 };
 
 inline const char* migrationStatusToString(MigrationStatus status) noexcept {

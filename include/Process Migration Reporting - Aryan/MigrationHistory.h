@@ -5,19 +5,21 @@
 #include <vector>
 #include "Process Migration Reporting - Aryan/MigrationEvent.h"
 
+using namespace std;
+
 struct MigrationSummary {
-    std::size_t total = 0;
-    std::size_t successful = 0;
-    std::size_t failed = 0;
+    size_t total = 0;
+    size_t successful = 0;
+    size_t failed = 0;
 };
 
 class MigrationHistory {
 private:
-    std::vector<MigrationEvent> events;
-    mutable std::mutex historyMutex;
+    vector<MigrationEvent> events;
+    mutable mutex historyMutex;
 
 public:
     void addEvent(const MigrationEvent& event);
-    std::vector<MigrationEvent> getEvents() const;
+    vector<MigrationEvent> getEvents() const;
     MigrationSummary getSummary() const;
 };

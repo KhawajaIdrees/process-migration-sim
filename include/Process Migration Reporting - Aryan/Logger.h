@@ -4,13 +4,15 @@
 #include <string>
 #include "Process Migration Reporting - Aryan/MigrationEvent.h"
 
+using namespace std;
+
 class Logger {
 private:
-    std::string logFilePath;
-    std::mutex loggerMutex;
+    string logFilePath;
+    mutex loggerMutex;
 
 public:
-    explicit Logger(const std::string& filePath = "logs/migration.log");
+    explicit Logger(const string& filePath = "logs/migration.log");
     bool log(const MigrationEvent& event) noexcept;
-    const std::string& getLogFilePath() const noexcept;
+    const string& getLogFilePath() const noexcept;
 };
