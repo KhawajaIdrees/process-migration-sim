@@ -57,6 +57,7 @@ int main() {
         cout << "5. Show machine load\n";
         cout << "6. Manual migration\n";
         cout << "7. View migration history\n";
+        cout << "8. View waiting queue\n";
         cout << "0. Exit\n";
         cout << "Choice: ";
         if (!(cin >> choice)) {
@@ -84,28 +85,20 @@ int main() {
             ProcessCreationResult result =
                 pm.createProcess(machineId, cpu, memMB);
             if (result.status == ProcessCreationStatus::Created) {
-                cout << "Process created with PID " << result.pid << "\n";
-                if (result.existingCpuLoad + cpu >= 100.0) {
-                    Machine *machine = mm.getMachine(machineId);
-                    cout << fixed << setprecision(1)
-                         << machine->name << " CPU load is now 100%. "
-                         << "Add the next process to another machine.\n";
-                }
+                Machine *machine = mm.getMachine(result.machineId);
+                cout << "Process PID " << result.pid
+                     << " placed on " << machine->name
+                     << " (machine ID " << result.machineId << ")\n";
             }
-            else if (result.status == ProcessCreationStatus::CpuLimitExceeded) {
-                Machine *machine = mm.getMachine(machineId);
-                cout << fixed << setprecision(1)
-                     << "Cannot add process to " << machine->name
-                     << ": it already uses " << result.existingCpuLoad
-                     << "% CPU. Adding " << cpu
-                     << "% would exceed the 100% limit.\n";
+            else if (result.status == ProcessCreationStatus::Queued) {
+                cout << "All machines are full. Process PID " << result.pid
+                     << " was added to the waiting queue.\n";
             }
             else if (result.status == ProcessCreationStatus::AllocationFailed) {
                 cout << "Failed: insufficient system memory to allocate process pages.\n";
             }
             else {
-
-                cout << "Failed: invalid machine or values, insufficient memory, or process table full.\n";
+                cout << "Failed: invalid machine or values.\n";
             }
         }
         else if (choice == 2) {
@@ -133,10 +126,17 @@ int main() {
                 cout << "Invalid input.\n";
                 continue;
             }
-            int r = pm.deleteProcess(pid);
-            if (r == 1)
+            ProcessDeletionResult r = pm.deleteProcess(pid);
+            if (r.status == ProcessDeletionStatus::Deleted) {
                 cout << "Process deleted.\n";
-            else if (r == 0)
+                if (r.assignedPid != -1) {
+                    Machine *machine = mm.getMachine(r.assignedMachineId);
+                    cout << "Waiting process PID " << r.assignedPid
+                         << " placed on " << machine->name
+                         << " (machine ID " << r.assignedMachineId << ")\n";
+                }
+            }
+            else if (r.status == ProcessDeletionStatus::NotFound)
                 cout << "PID not found.\n";
             else
                 cout << "Cannot delete: process is being migrated.\n";
@@ -146,6 +146,9 @@ int main() {
         }
         else if (choice == 7) {
             migrationReporter.printHistory(cout);
+        }
+        else if (choice == 8) {
+            pm.viewWaitingQueue();
         }
         else if (choice == 6) {
             int pid, destination;

@@ -47,4 +47,15 @@ if(BUILD_TESTING)
     target_include_directories(load_threshold_tests PRIVATE include)
     target_link_libraries(load_threshold_tests Threads::Threads)
     add_test(NAME load_threshold_tests COMMAND load_threshold_tests)
+
+    add_executable(waiting_queue_tests
+        tests/waiting_queue_test.cpp
+        "src/Process Load Simulator - Idrees/Machine.cpp"
+        "src/Process Load Simulator - Idrees/MachineManager.cpp"
+        "src/Process Load Simulator - Idrees/Process.cpp"
+        "src/Process Load Simulator - Idrees/ProcessManager.cpp"
+    )
+    target_include_directories(waiting_queue_tests PRIVATE include)
+    target_link_libraries(waiting_queue_tests Threads::Threads)
+    add_test(NAME waiting_queue_tests COMMAND waiting_queue_tests)
 endif()

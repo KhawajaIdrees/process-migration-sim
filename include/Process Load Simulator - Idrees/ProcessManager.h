@@ -1,4 +1,5 @@
 #pragma once
+#include <deque>
 #include <mutex>
 #include <string>
 #include "Process Load Simulator - Idrees/MachineManager.h"
@@ -16,11 +17,16 @@ struct ProcSnapshot {
     bool found;
 };
 
+struct WaitingProcess {
+    int pid;
+    double cpu;
+    int memMB;
+};
+
 enum class ProcessCreationStatus {
     Created,
+    Queued,
     InvalidInput,
-    CpuLimitExceeded,
-    CapacityExceeded,
     AllocationFailed
 };
 
@@ -28,6 +34,19 @@ struct ProcessCreationResult {
     ProcessCreationStatus status;
     int pid;
     double existingCpuLoad;
+    int machineId;   // machine that received the process, or -1 if queued
+};
+
+enum class ProcessDeletionStatus {
+    Deleted,
+    NotFound,
+    Migrating
+};
+
+struct ProcessDeletionResult {
+    ProcessDeletionStatus status;
+    int assignedPid;        // waiting process placed after delete, or -1
+    int assignedMachineId;  // machine that received it, or -1
 };
 
 // Locks all machines in ID order and releases them automatically (RAII).
@@ -55,9 +74,11 @@ public:
     ProcessManager(MachineManager &mm) : machines(mm) { nextPid = 100; }
 
     ProcessCreationResult createProcess(int machineId, double cpu, int memMB);
-    int deleteProcess(int pid);                                // 1 deleted, 0 not found, -1 migrating
+    ProcessDeletionResult deleteProcess(int pid);
     void viewProcesses(int machineId);
     void viewAll();
+    void viewWaitingQueue();
+    int waitingCount();
 
     // Safe lookup: returns a COPY of the fields, never a live pointer.
     ProcSnapshot findProcess(int pid);
@@ -69,6 +90,12 @@ private:
     MachineManager &machines;
     int nextPid;
     mutex pidMtx;
+    mutex waitingMtx;
+    deque<WaitingProcess> waitingQueue;
+
     void lockAll();
     void unlockAll();
+    bool machineCanAcceptNoLock(Machine *m, double cpu, int memMB) const;
+    bool placeOnMachineNoLock(Machine *m, int pid, double cpu, int memMB);
+    int tryPlaceFromWaitingNoLock(Machine *m);   // returns assigned pid or -1
 };
