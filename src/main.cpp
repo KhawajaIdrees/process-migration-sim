@@ -17,6 +17,8 @@ int main() {
     mm.addMachine("Machine-1", 1024);
     mm.addMachine("Machine-2", 1024);
     mm.addMachine("Machine-3", 1024);
+    mm.addMachine("Machine-4", 1024);
+    mm.addMachine("Machine-5", 1024);
     ProcessManager pm(mm);
     Monitor monitor(mm, 80.0);
 
