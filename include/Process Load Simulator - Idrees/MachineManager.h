@@ -3,7 +3,7 @@
 #include "Process Load Simulator - Idrees/Machine.h"
 using namespace std;
 
-const int MAX_MACHINES = 10;
+const int MAX_MACHINES = 5;
 
 class MachineManager {
 public:
